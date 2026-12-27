@@ -1,0 +1,219 @@
+<view class="screen journal {{hasItems?'filled':'empty-book'}}">
+  <view class="bar mast">
+    <view class="dateline"><image class="ico sun" src="/assets/ui/sun.png"/>{{dateLabel}}</view>
+    <button class="sample top-demo" wx:if="{{sample||hasItems}}" bindtap="toggleSample" disabled="{{locating||picking}}">
+      <image class="ico" wx:if="{{sample}}" src="/assets/ui/back.png"/>{{sample?'返回我的清单':'体验示例'}}
+    </button>
+    <view class="brand" wx:else>sololive</view>
+  </view>
+  <view wx:if="{{err}}" class="panel">{{err}}<button class="primary" bindtap="onShow">重试</button></view>
+  <block wx:else>
+    <view class="intro" wx:if="{{!searchOpen}}">
+      <view class="hero">{{chosen?'这顿就吃':'今天吃'}}<view class="mark"><image class="stroke" mode="scaleToFill" src="/assets/ui/swash.png"/><text>{{chosen?'这家':'哪家'}}</text></view>{{chosen?'！':'？'}}<image class="sun-ray" src="/assets/ui/rays.png"/></view>
+      <view class="tagline" wx:if="{{!hasItems}}">把想吃的小店记下来，饭点抽一家</view>
+      <view class="landscape" wx:if="{{!chosen}}">
+        <image class="street" src="/assets/stroll.webp" mode="aspectFit" webp="{{true}}"/>
+        <view class="blend"></view>
+      </view>
+    </view>
+    <view wx:if="{{!hasItems}}" class="welcome">
+      <view class="panel first-step">
+        <button class="primary nearby" bindtap="pickShop" disabled="{{picking}}">
+          <image class="ico" src="/assets/ui/pinWhite.png"/>{{picking?'正在打开微信选店…':'从附近选店'}}
+        </button>
+        <view class="muted center">微信选好店，自动记下店名和地址</view>
+        <view class="map-error" wx:if="{{mapError}}">{{mapError}}<button wx:if="{{denied}}" bindtap="locationSettings" class="settings-link">打开位置设置</button></view>
+        <view class="options">
+          <button class="map-add" bindtap="pickMap" disabled="{{picking}}"><image class="ico" src="/assets/ui/map.png"/>地图选点</button>
+          <button class="manual" bindtap="edit" disabled="{{picking}}"><image class="ico" src="/assets/ui/pen.png"/>手动记一笔</button>
+        </view>
+      </view>
+      <button class="sample tasting" wx:if="{{!sample}}" bindtap="toggleSample" disabled="{{picking}}">
+        <view class="taste-art">
+          <image class="dish-one" src="/assets/food/2.png"/>
+          <image class="dish-two" src="/assets/food/8.png"/>
+        </view>
+        <view class="taste-copy"><view class="taste-name">先试试抽签</view><view class="taste-tip">用示例清单体验一下</view></view>
+        <image class="ico" src="/assets/ui/arrow.png"/>
+      </button>
+    </view>
+    <block wx:else>
+      <block wx:if="{{!searchOpen}}">
+        <view wx:if="{{chosen}}" class="panel chosen {{chosen.longDetails&&!showFull?'compact':''}}">
+          <view class="chosen-top">
+            <image class="dish-icon" src="/assets/food/{{chosen.art}}.png"/>
+            <view class="body">
+              <view class="store">{{chosen.name}}</view>
+              <view class="muted" wx:if="{{chosen.meta}}">{{chosen.meta}}</view>
+            </view>
+          </view>
+          <view wx:if="{{chosen.note}}" class="note">{{chosen.note}}</view>
+          <button wx:if="{{chosen.point}}" class="address goto" data-id="{{chosen.id}}" bindtap="showPlace"><image class="ico" src="/assets/ui/pin.png"/><text>{{chosen.address||'看地图'}} ↗</text></button>
+          <button wx:elif="{{chosen.address}}" class="address" data-address="{{chosen.address}}" bindtap="copy"><text>{{chosen.address}} · 复制</text></button>
+          <button wx:if="{{chosen.longDetails}}" class="expand-detail" bindtap="toggleFull" aria-expanded="{{showFull}}">{{showFull?'收起详情':'展开完整信息'}}</button>
+          <view class="chosen-actions">
+            <button class="primary" data-id="{{chosen.id}}" data-to="eaten" bindtap="changeState">吃过了，打个卡</button>
+            <button class="cancel-choice" bindtap="cancelChoice">重新选</button>
+          </view>
+          <button wx:if="{{chosen.point && chosen.address}}" class="copy-link" data-address="{{chosen.address}}" bindtap="copy">复制地址</button>
+        </view>
+        <view wx:else class="settings">
+          <button class="primary" wx:if="{{locating}}" disabled>正在通过微信定位…</button>
+          <block wx:elif="{{needsLocation}}">
+            <view class="footnote">更新位置后，就能从 {{radius}} 公里内抽店</view>
+            <button class="primary" bindtap="nearbyDraw">重新定位并抽一家</button>
+          </block>
+          <block wx:elif="{{total}}">
+            <view class="draw-pair">
+              <button class="primary" disabled="{{picking}}" bindtap="draw">
+                <image class="ico dice" src="/assets/ui/dice.png"/>{{left?'帮我选一家':'再抽一轮'}}<text class="draw-count">{{left&&left!==total?'剩 ':''}}{{left||total}} 家</text>
+              </button>
+              <button class="fast" wx:if="{{hasMapped && !radius}}" bindtap="nearbyDraw" disabled="{{picking}}">
+                <image class="ico" src="/assets/ui/pinOrange.png"/><view>附近抽一家<view class="fast-limit">3 公里内</view></view>
+              </button>
+            </view>
+          </block>
+          <view class="no-draw" wx:else>
+            <view class="empty-title">{{radius?radius+' 公里内暂无合适的收藏':recover===3?'给想吃的菜找一家店':recover===2?'想吃清单里暂时没有店':'暂时没有符合条件的店'}}</view>
+            <button wx:if="{{wider}}" class="primary expand-range" bindtap="nearbyDraw">扩大到 {{wider}} 公里，抽一家</button>
+            <button wx:if="{{radius}}" class="secondary" data-km="0" bindtap="distanceFilter">不限距离，看看其他收藏</button>
+            <button wx:elif="{{recover===1}}" class="secondary" bindtap="clearFilters">清除筛选，也抽吃过的店</button>
+            <button wx:elif="{{recover===2}}" class="secondary" data-tab="2" bindtap="switchTab">看看暂不去的店</button>
+            <button wx:else class="secondary" bindtap="goDish">去补店名</button>
+          </view>
+          <view wx:if="{{distanceError}}" class="map-error">{{distanceError}}<button wx:if="{{distanceDenied}}" bindtap="distanceSettings" class="settings-link">打开位置设置</button></view>
+          <button class="filter-toggle bar" bindtap="toggleFilters" aria-expanded="{{filtersOpen}}">
+            <view class="filter-left"><image class="ico" src="/assets/ui/tune.png"/>{{filtersOpen?'收起筛选':'抽签偏好'}}</view>
+            <text class="summary {{summary?'applied':''}}">{{summary||(total&&!left?'本轮已抽完':'不限口味和预算')}}</text>
+            <view class="chev {{filtersOpen?'up':''}}"></view>
+          </button>
+          <view wx:if="{{filtersOpen}}" class="options-panel">
+            <view class="filters">
+              <picker range="{{budgetNames}}" value="{{budget}}" data-key="budget" bindchange="filter"><view class="pill {{budget?'checked':''}}">{{budgetNames[budget]}}<view class="chev"></view></view></picker>
+              <picker range="{{types}}" value="{{type}}" data-key="type" bindchange="filter"><view class="pill {{type?'checked':''}}">{{types[type]}}<view class="chev"></view></view></picker>
+              <button class="pill {{revisit?'checked':''}}" bindtap="filter" data-key="revisit">{{revisit?'✓':'＋'}} 含吃过</button>
+            </view>
+            <view wx:if="{{budget}}" class="muted">未填人均的店不参与本次抽签</view>
+            <button wx:if="{{hasRecent||avoidRecent}}" class="recent bar" data-key="avoidRecent" bindtap="filter"><text>避开近 7 天吃过的店</text><view class="slider {{avoidRecent?'on':''}}"><view></view></view></button>
+            <view wx:if="{{hasMapped}}" class="range-pane">
+              <view class="bar">
+                <text>直线距离</text>
+                <button class="range {{!radius?'selected':''}}" bindtap="distanceFilter" data-km="0">不限</button>
+                <button wx:for="{{ranges}}" wx:key="*this" class="range {{radius===item?'selected':''}}" bindtap="distanceFilter" data-km="{{item}}">{{item}} km</button>
+              </view>
+              <view class="bar range-note" wx:if="{{radius && !locating && !needsLocation}}"><text>未标位置的店不参与</text><button class="renew" bindtap="refreshPosition">重新定位</button></view>
+            </view>
+            <view class="bar panel-foot"><button class="restore" disabled="{{locating}}" bindtap="resetFilters">恢复默认</button><button class="done" bindtap="toggleFilters">完成</button></view>
+          </view>
+        </view>
+      </block>
+      <view class="sheet-list">
+        <view class="list-tools">
+          <view class="bar heading">
+            <view class="title">{{sample?'示例清单':'我的清单'}}</view>
+            <view class="bar tools">
+              <button class="search-toggle" aria-label="{{searchOpen?'退出搜索':'搜索清单'}}" bindtap="toggleSearch">
+                <text wx:if="{{searchOpen}}">完成</text><image wx:else class="ico" src="/assets/ui/search.png"/>
+              </button>
+              <view class="add-pair" wx:if="{{!searchOpen}}">
+                <button class="nearby" bindtap="pickShop" disabled="{{picking||locating}}"><image class="ico" src="/assets/ui/plus.png"/>{{picking?'选店中':'附近选店'}}</button>
+                <button class="add-more" aria-label="更多添加方式" bindtap="toggleAdd" disabled="{{locating||picking}}"><view class="chev"></view></button>
+              </view>
+            </view>
+          </view>
+          <view wx:if="{{searchOpen}}" class="search-box bar">
+            <image class="ico" src="/assets/ui/search.png"/>
+            <input class="search-input" focus="{{searchOpen}}" value="{{query}}" maxlength="80" placeholder="搜店名、菜名、商圈或备注" confirm-type="search" bindinput="search" />
+            <button wx:if="{{query}}" class="clear" aria-label="清空搜索词" bindtap="clearQuery"><image class="ico" src="/assets/ui/close.png"/></button>
+          </view>
+          <view wx:if="{{mapError}}" class="map-error">{{mapError}}<button wx:if="{{denied}}" bindtap="locationSettings" class="settings-link">打开位置设置</button></view>
+          <view class="tabs" wx:if="{{!searching}}">
+            <button wx:for="{{tabs}}" wx:key="name" aria-pressed="{{tab===item.index}}" class="tab {{tab===item.index?'current':''}}" data-tab="{{item.index}}" bindtap="switchTab">{{item.name}}<text class="count">{{item.count}}</text></button>
+          </view>
+          <view wx:else class="search-count">在全部清单中找到 {{matches}} 条</view>
+        </view>
+        <view wx:if="{{!rows.length}}" class="empty">
+          <image class="empty-icon" src="/assets/food/{{tab===3?8:10}}.png"/>
+          <view>{{searching?'没找到，试试少输入几个字':empties[tab]}}</view>
+          <button class="empty-add" bindtap="edit" wx:if="{{!searching && (tab===3||tab===0)}}">{{tab===3?'＋ 记个菜名':'＋ 手动记一家'}}</button>
+        </view>
+        <view class="entry" wx:for="{{rows}}" wx:key="id">
+          <view class="row-top">
+            <button class="entry-info" data-id="{{item.id}}" bindtap="openRow">
+              <image class="dish-icon" src="/assets/food/{{item.art}}.png"/>
+              <view class="body">
+                <view class="store">{{item.name}}</view>
+                <view class="muted" wx:if="{{searching || item.meta}}"><text wx:if="{{searching}}" class="state-tag">{{item.stateName}}</text>{{item.meta}}</view>
+                <view class="snippet" wx:if="{{item.visit || item.note || item.address}}">{{item.visit||item.note||item.address}}</view>
+              </view>
+            </button>
+            <button class="overflow" aria-label="{{item.name+'，更多操作'}}" data-id="{{item.id}}" bindtap="openRow"><image class="ico" src="/assets/ui/more.png"/></button>
+          </view>
+          <view class="actions">
+            <button wx:if="{{item.state==='want'}}" class="mini" data-id="{{item.id}}" data-to="eaten" bindtap="changeState"><image class="ico" src="/assets/ui/check.png"/>吃过了</button>
+            <button wx:if="{{item.state==='eaten'||item.state==='pause'}}" class="mini" data-id="{{item.id}}" data-to="want" bindtap="changeState">{{item.state==='eaten'?'还想吃':'放回想吃'}}</button>
+            <button wx:if="{{item.state==='dish'}}" class="mini" data-id="{{item.id}}" data-bind="1" bindtap="edit">补店名，加入想吃</button>
+            <button wx:elif="{{item.point}}" class="goto" data-id="{{item.id}}" bindtap="showPlace"><image class="ico" src="/assets/ui/pin.png"/>看地图</button>
+            <button wx:else class="link-map" data-id="{{item.id}}" bindtap="addPoint" disabled="{{picking||locating}}"><image class="ico" src="/assets/ui/pinOrange.png"/>补位置</button>
+          </view>
+        </view>
+        <button wx:if="{{more}}" class="secondary" bindtap="moreRows">再看 20 条</button>
+        <button wx:if="{{!searchOpen && (rows.length||tab===1||tab===2)}}" class="foot-add manual" bindtap="edit"><image class="ico" src="/assets/ui/pen.png"/>{{tab===3?'记个菜名':'手动记一笔'}}</button>
+      </view>
+    </block>
+    <view class="privacy"><image class="ico" src="/assets/ui/lock.png"/>{{sample?'示例单独保存，不影响你的收藏':'清单只保存在这台设备上'}}</view>
+  </block>
+</view>
+<view class="undo bar" wx:if="{{undoName && !result && !sheet && !addMore}}"><text>已打卡 · {{undoName}}</text><button bindtap="undoVisit">撤销</button></view>
+
+<view class="mask bottom" wx:if="{{addMore||sheet}}">
+  <view class="shade" bindtap="dismiss" catchtouchmove="noop"></view>
+  <scroll-view scroll-y="{{true}}" class="menu">
+    <view class="menu-content">
+      <view class="bar"><view class="title">{{addMore?'记点想吃的':sheet.stateName}}</view><button class="cross" aria-label="关闭" bindtap="dismiss"><image class="ico" src="/assets/ui/close.png"/></button></view>
+      <block wx:if="{{addMore}}">
+        <button class="menu-item map-add" bindtap="pickMap"><image class="ico" src="/assets/ui/map.png"/>在微信地图选点<view class="chev"></view></button>
+        <button class="menu-item manual" data-mode="shop" bindtap="edit"><image class="ico" src="/assets/ui/pen.png"/>手动记店名<view class="chev"></view></button>
+        <button class="menu-item dish-add" data-mode="dish" bindtap="edit"><image class="food-mini" src="/assets/food/0.png"/>先记一道菜<view class="chev"></view></button>
+      </block>
+      <block wx:else>
+        <view class="chosen-top"><image class="dish-icon" src="/assets/food/{{sheet.art}}.png"/><view class="body"><view class="store">{{sheet.name}}</view><view class="muted">{{sheet.meta}}</view><view class="muted" wx:if="{{sheet.visit}}">{{sheet.visit}}</view></view></view>
+        <view wx:if="{{sheet.note}}" class="note">{{sheet.note}}</view>
+        <button wx:if="{{sheet.point}}" class="address goto" data-id="{{sheet.id}}" bindtap="showPlace"><image class="ico" src="/assets/ui/pin.png"/>{{sheet.address||'看地图'}} ↗</button>
+        <view class="note" wx:elif="{{sheet.address}}">{{sheet.address}}</view>
+        <button class="menu-item copy-link" wx:if="{{sheet.address}}" data-address="{{sheet.address}}" bindtap="copy"><image class="ico" src="/assets/ui/copy.png"/>复制地址</button>
+        <button class="menu-item plain" data-id="{{sheet.id}}" bindtap="edit"><image class="ico" src="/assets/ui/pen.png"/>编辑记录<view class="chev"></view></button>
+        <button class="menu-item" wx:if="{{sheet.state==='dish'}}" data-id="{{sheet.id}}" data-bind="1" bindtap="edit"><image class="ico" src="/assets/ui/pin.png"/>补店名，加入想吃</button>
+        <button class="menu-item pause" wx:elif="{{sheet.state!=='pause'}}" data-id="{{sheet.id}}" data-to="pause" bindtap="changeState"><image class="ico" src="/assets/ui/close.png"/>暂时不想去这家</button>
+        <button class="menu-item" wx:else data-id="{{sheet.id}}" data-to="want" bindtap="changeState"><image class="ico" src="/assets/ui/back.png"/>放回想吃</button>
+      </block>
+    </view>
+  </scroll-view>
+</view>
+<view class="mask" wx:if="{{result}}">
+  <view class="shade" bindtap="close" catchtouchmove="noop"></view>
+  <scroll-view scroll-y="{{true}}" class="ticket">
+    <view class="ticket-body {{result.longDetails&&!showFull?'compact':''}}">
+      <view class="caption">{{radius?'附近饭签 · '+radius+' 公里内':'今日饭签'}}</view>
+      <button class="cross plain" aria-label="关闭饭签" bindtap="close"><image class="ico" src="/assets/ui/close.png"/></button>
+      <view class="prize">
+        <image class="sparkle left-ray" src="/assets/ui/rays.png"/>
+        <image class="meal" src="/assets/food/{{result.art}}.png"/>
+        <image class="sparkle right-ray" src="/assets/ui/rays.png"/>
+      </view>
+      <view class="winner">{{result.name}}</view>
+      <view class="muted center">{{result.meta||result.visit||result.age}}</view>
+      <view class="memo" wx:if="{{result.note}}">{{result.note}}</view>
+      <view class="ticket-place" wx:if="{{result.point||result.address}}">
+        <button wx:if="{{result.point}}" class="address goto" data-id="{{result.id}}" bindtap="showPlace"><image class="ico" src="/assets/ui/pin.png"/><text>{{result.address||'看地图'}} ↗</text></button>
+        <button wx:elif="{{result.address}}" class="address" data-address="{{result.address}}" bindtap="copy"><text>{{result.address}} · 复制</text></button>
+        <button wx:if="{{result.point && result.address}}" class="copy-link" aria-label="复制地址" data-address="{{result.address}}" bindtap="copy"><image class="ico" src="/assets/ui/copy.png"/></button>
+      </view>
+      <button wx:if="{{result.longDetails}}" class="expand-detail" bindtap="toggleFull" aria-expanded="{{showFull}}">{{showFull?'收起详情':'展开完整信息'}}</button>
+      <view class="seam"></view>
+      <button class="primary" bindtap="accept">就吃这家</button>
+      <button class="secondary" wx:if="{{total>1}}" bindtap="draw"><image class="ico" src="/assets/ui/spin.png"/>{{left?'换一家，还剩 '+left+' 家':'抽完了，再开一轮'}}</button>
+      <button class="try" data-id="{{result.id}}" data-to="pause" bindtap="changeState">暂时不想去这家</button>
+    </view>
+  </scroll-view>
+</view>

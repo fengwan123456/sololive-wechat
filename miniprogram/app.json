@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/edit/edit"
+  ],
+  "window": {
+    "navigationBarTitleText": "sololive · 小饭签",
+    "navigationBarBackgroundColor": "#FBF8EF",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FBF8EF",
+    "backgroundTextStyle": "dark"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于选择附近店铺，按你和收藏店铺的距离筛选抽签"
+    }
+  },
+  "requiredPrivateInfos": ["choosePoi", "chooseLocation", "getLocation"],
+  "sitemapLocation": "sitemap.json"
+}

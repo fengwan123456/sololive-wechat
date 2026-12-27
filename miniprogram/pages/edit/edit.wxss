@@ -1,0 +1,213 @@
+.edit-head {
+  margin: 0 0 22rpx;
+}
+.edit-copy {
+  min-width: 0;
+  word-break: break-all;
+}
+.edit-title {
+  font-family: "Songti SC", "Noto Serif SC", serif;
+  font-size: 50rpx;
+  line-height: 1.36;
+  font-weight: 800;
+  color: #204f3b;
+  margin-bottom: 8rpx;
+}
+.edit-art {
+  display: block;
+  flex-shrink: 0;
+  width: 170rpx;
+  height: 156rpx;
+  margin-left: 12rpx;
+}
+.modes {
+  display: flex;
+  padding: 7rpx;
+  background: #eaece0;
+  border-radius: 26rpx;
+}
+.choice {
+  width: 50%;
+  border-radius: 20rpx;
+  padding: 17rpx 0;
+  font-size: 28rpx;
+  color: #576657;
+  font-weight: 500;
+}
+.choice.active {
+  color: #204f3b;
+  background: #fffef9;
+  box-shadow: 0 3rpx 8rpx #30493514;
+  font-weight: 700;
+}
+.fields {
+  padding: 26rpx 30rpx 8rpx;
+}
+.edit-label {
+  font-weight: 600;
+  font-size: 28rpx;
+  margin-top: 24rpx;
+}
+#edit-name .edit-label,
+#edit-address {
+  margin-top: 0;
+}
+.edit .required {
+  padding: 4rpx 12rpx;
+  margin-left: 14rpx;
+  border-radius: 10rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  vertical-align: 2rpx;
+}
+.edit .edit-pick {
+  background: #edf2e7;
+  color: #204f3b;
+  border-radius: 36rpx;
+  padding: 16rpx 22rpx;
+  font-size: 26rpx;
+}
+.edit-pick .pin {
+  width: 24rpx;
+  height: 24rpx;
+  border-width: 3rpx;
+  margin-right: 12rpx;
+}
+.edit .field {
+  background: #faf9f2;
+  border: 2rpx solid #e6e2d4;
+  border-radius: 18rpx;
+  width: 100%;
+  font-size: 29rpx;
+  height: 88rpx;
+  margin-top: 14rpx;
+  padding: 0 20rpx;
+}
+.edit-placeholder {
+  color: #888779;
+}
+.edit .field.invalid {
+  border-color: #c15c31;
+}
+.field-error,
+.picked,
+.map-status {
+  font-size: 25rpx;
+  margin-top: 12rpx;
+  color: #a44521;
+  word-break: break-all;
+}
+.picked {
+  color: #2c5946;
+}
+.map-status {
+  color: #687365;
+  font-size: 23rpx;
+}
+.details {
+  width: 100%;
+  margin-top: 24rpx;
+  border-top: 2rpx dashed #dedccc;
+  padding: 25rpx 2rpx;
+  font-size: 27rpx;
+  color: #204f3b;
+}
+.detail-summary,
+.edit-hint {
+  font-size: 24rpx;
+  font-weight: 400;
+  color: #697365;
+  margin-left: auto;
+}
+.detail-chevron {
+  width: 15rpx;
+  height: 15rpx;
+  border: solid #204f3b;
+  border-width: 0 3rpx 3rpx 0;
+  transform: rotate(45deg);
+  margin: 0 5rpx 7rpx 18rpx;
+}
+.detail-chevron.up {
+  transform: rotate(225deg);
+  margin-bottom: -7rpx;
+}
+.price-row {
+  margin-top: 14rpx;
+}
+.edit .price-row .field {
+  text-align: center;
+  padding: 0 6rpx;
+  width: 24%;
+  margin-top: 0;
+  height: 76rpx;
+  min-width: 0;
+}
+.price-option,
+.type-option {
+  width: 17%;
+  font-size: 27rpx;
+  font-weight: 500;
+  color: #445c4a;
+  border: 2rpx solid #e7e6da;
+  border-radius: 18rpx;
+  padding: 15rpx 0;
+}
+.type-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.type-option {
+  width: 18.35%;
+  margin-top: 14rpx;
+}
+.edit .marked {
+  background: #e5efdf;
+  border-color: #72947a;
+  font-weight: 700;
+  color: #204f3b;
+}
+.edit .notes {
+  height: 132rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+.edit .edit-remove {
+  width: auto;
+  font-size: 26rpx;
+  padding: 22rpx 38rpx;
+  margin: 24rpx auto 0;
+  color: #a44829;
+}
+
+.edit .primary {
+  text-align: center;
+  min-height: 98rpx;
+  padding: 24rpx 10rpx;
+  border-radius: 28rpx;
+  font-size: 31rpx;
+  background: #204f3b;
+  box-shadow: 0 9rpx 14rpx rgba(31, 79, 59, 0.085);
+}
+@media (max-width: 359px) {
+  .detail-summary,
+  .edit-hint,
+  .map-status,
+  .edit .muted {
+    font-size: 12px;
+  }
+  .type-option,
+  .price-option,
+  .edit .edit-pick,
+  .choice {
+    font-size: 13px;
+    min-height: 38px;
+  }
+  .edit .price-row .field {
+    height: 38px;
+  }
+  .edit .primary {
+    font-size: 15px;
+    min-height: 46px;
+  }
+}

@@ -1,0 +1,63 @@
+<view class="screen edit">
+  <view class="demo" wx:if="{{sample}}">示例模式 · 不会加入你的个人清单</view>
+  <view wx:if="{{err}}" class="map-error">{{err}}</view>
+  <block wx:if="{{!err}}">
+    <view class="edit-head bar">
+      <view class="edit-copy">
+        <view class="edit-title">{{bind?'这道菜，去哪吃？':dish?(id?'编辑菜名':'先记一道菜'):(id?'编辑这家店':'收藏一家小店')}}</view>
+        <view class="muted">{{bind?'「'+originalName+'」会保留在备注里。':dish?'以后补上店名，就能加入抽签。':id?'重新选店会替换店名和地址。':'写下店名，就能加入抽签。'}}</view>
+      </view>
+      <image class="edit-art" src="/assets/food/{{type}}.png" mode="aspectFit" aria-hidden="true" />
+    </view>
+    <view wx:if="{{!id}}" class="modes">
+      <button class="choice {{!dish?'active':''}}" data-mode="shop" bindtap="mode" aria-pressed="{{!dish}}">记一家店</button>
+      <button class="choice {{dish?'active':''}}" data-mode="dish" bindtap="mode" aria-pressed="{{dish}}">只记菜名</button>
+    </view>
+
+    <view class="panel fields">
+      <view class="bar" id="edit-name">
+        <view class="edit-label">{{dish?'菜名':'店名'}}<text class="required">必填</text></view>
+        <button wx:if="{{!dish}}" class="nearby edit-pick" bindtap="pickShop" disabled="{{picking||saving}}">
+          <view class="pin"></view>{{picking?'打开中…':point||picked?'重新选店':'从附近选店'}}
+        </button>
+      </view>
+      <view wx:if="{{mapError}}" class="map-error">
+        {{mapError}}
+        <button wx:if="{{denied}}" bindtap="locationSettings" class="settings-link">打开位置设置</button>
+      </view>
+      <input class="field {{errorField==='name'?'invalid':''}}" placeholder="{{dish?'例如，芋泥麻薯':'例如，巷口汤面 · 东门店'}}" placeholder-class="edit-placeholder" value="{{name}}" data-field="name" bindinput="input" maxlength="{{dish?48:120}}" aria-label="{{dish?'菜名，必填':'店名，必填'}}" />
+      <view class="field-error" wx:if="{{errorField==='name'}}">{{errorMessage}}</view>
+      <view class="picked" wx:if="{{!dish && !expanded && address}}">{{address}}</view>
+      <view class="map-status" wx:if="{{point}}">已关联地图 · 改店名或地址会解除关联</view>
+      <view class="map-status" wx:elif="{{picked}}">缺少坐标，补位置后才能参与附近抽签。</view>
+
+      <button class="details bar" bindtap="details" aria-expanded="{{expanded}}">
+        <text>选填</text>
+        <text class="detail-summary">{{expanded?'收起':dish?'口味、备注':'地址、人均、口味、备注'}}</text>
+        <view class="detail-chevron {{expanded?'up':''}}"></view>
+      </button>
+      <block wx:if="{{expanded}}">
+        <block wx:if="{{!dish}}">
+          <view class="edit-label" id="edit-address">地址</view>
+          <input class="field {{errorField==='address'?'invalid':''}}" placeholder="街道、商场或楼层" placeholder-class="edit-placeholder" value="{{address}}" data-field="address" bindinput="input" maxlength="240" aria-label="地址" />
+          <view class="field-error" wx:if="{{errorField==='address'}}">{{errorMessage}}</view>
+          <view class="edit-label" id="edit-price">人均预算（元）</view>
+          <view class="price-row bar">
+            <input class="field {{errorField==='price'?'invalid':''}}" type="number" maxlength="4" placeholder="自填" placeholder-class="edit-placeholder" value="{{price}}" data-field="price" bindinput="input" aria-label="人均预算，元" />
+            <button wx:for="{{prices}}" wx:key="*this" class="price-option {{price==item?'marked':''}}" data-price="{{item}}" bindtap="choosePrice" aria-pressed="{{price==item}}">{{item}}</button>
+          </view>
+          <view class="field-error" wx:if="{{errorField==='price'}}">{{errorMessage}}</view>
+        </block>
+        <view class="edit-label bar">口味分类<text class="edit-hint">{{type?'再点一次取消':'选一种'}}</text></view>
+        <view class="type-row">
+          <button wx:for="{{types}}" wx:key="*this" class="type-option {{type===index+1?'marked':''}}" data-type="{{index+1}}" bindtap="category" aria-pressed="{{type===index+1}}">{{item}}</button>
+        </view>
+        <view class="edit-label" id="edit-note">备注</view>
+        <textarea class="field notes {{errorField==='note'?'invalid':''}}" maxlength="{{dish?160:220}}" placeholder="{{dish?'想尝哪种做法？':'招牌菜、想和谁一起去…'}}" placeholder-class="edit-placeholder" value="{{note}}" data-field="note" bindinput="input" aria-label="备注" />
+        <view class="field-error" wx:if="{{errorField==='note'}}">{{errorMessage}}</view>
+      </block>
+    </view>
+    <button class="primary" bindtap="submit" disabled="{{saving||picking}}">{{saving?'保存中…':bind?'加入想吃清单':id?'保存修改':dish?'记下菜名':'存进清单'}}</button>
+    <button class="try plain edit-remove" bindtap="remove" wx:if="{{id && !bind}}" disabled="{{saving||picking}}">移除记录</button>
+  </block>
+</view>
